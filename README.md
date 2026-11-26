@@ -15,6 +15,12 @@
 
 ---
 
+## 导入模型包格式
+
+端上通过系统文件选择器导入 **zip 包**，支持 `.ms`（MindSpore Lite）与 `.onnx`（ONNX Runtime）两类；目录结构、`model.json` 字段表、常见失败原因见 **[docs/IMPORT_FORMAT.md](docs/IMPORT_FORMAT.md)**。
+
+---
+
 ## 下载（Release）
 
 不想自己构建？直接下构建好的 HAP：
