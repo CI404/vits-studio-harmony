@@ -1,0 +1,54 @@
+# ── hvigor / DevEco 构建产物 ──
+.hvigor/
+.cxx/
+build/
+oh_modules/
+node_modules/
+*.hap
+*.raw
+*.hsp
+
+# ── 模型权重绝不入库（体积 + 版权，见 NOTICE.md）──
+app/entry/src/main/resources/rawfile/models/
+*.ms
+*.onnx
+*.pth
+*.ckpt
+*.pt
+*.safetensors
+*.npz
+*.npy
+*.mnn
+
+# ── 原生库（体积 12–15 MB/ABI，按 README §4.1 自行放置）──
+app/entry/libs/**/*.so
+
+# ── 超大 G2P 词典（11.7 MB，用 tools/g2p_kanji_build.py 重新生成）──
+app/entry/src/main/resources/rawfile/g2p/ja_kanji.json
+
+# ── 证据 / 日志（截图与录音可能含设备信息与个人信息）──
+docs/evidence/
+logs/
+*.log
+out/
+done/
+*.zip
+
+# ── 签名材料（任何情况下都不入库）──
+*.p12
+*.cer
+*.p7b
+*.csr
+
+# ── Python ──
+__pycache__/
+*.py[cod]
+
+# ── 编辑器 / 系统 ──
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db
+desktop.ini
+*.swp
+*.tmp

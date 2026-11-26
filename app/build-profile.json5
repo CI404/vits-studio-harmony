@@ -1,0 +1,57 @@
+{
+  "app": {
+    // 说明：本仓库不附带任何签名材料（.p12 / .cer / .p7b）与口令。
+    // 请用 DevEco Studio → File → Project Structure → Signing Configs
+    // 配置你自己的证书 / Profile（或勾选自动签名）后覆盖下面的占位符。
+    "signingConfigs": [
+      {
+        "name": "default",
+        "type": "HarmonyOS",
+        "material": {
+          "certpath": "<SIGNING_MATERIAL>",
+          "keyAlias": "<SIGNING_MATERIAL>",
+          "keyPassword": "<SIGNING_MATERIAL>",
+          "profile": "<SIGNING_MATERIAL>",
+          "signAlg": "SHA256withECDSA",
+          "storeFile": "<SIGNING_MATERIAL>",
+          "storePassword": "<SIGNING_MATERIAL>"
+        }
+      }
+    ],
+    "products": [
+      {
+        "name": "default",
+        "signingConfig": "default",
+        "compatibleSdkVersion": "5.0.0(12)",
+        "runtimeOS": "HarmonyOS",
+        "buildOption": {
+          "strictMode": {
+            "caseSensitiveCheck": true
+          }
+        }
+      }
+    ],
+    "buildModeSet": [
+      {
+        "name": "debug"
+      },
+      {
+        "name": "release"
+      }
+    ]
+  },
+  "modules": [
+    {
+      "name": "entry",
+      "srcPath": "./entry",
+      "targets": [
+        {
+          "name": "default",
+          "applyToProducts": [
+            "default"
+          ]
+        }
+      ]
+    }
+  ]
+}

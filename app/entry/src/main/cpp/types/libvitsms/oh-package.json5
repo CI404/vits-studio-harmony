@@ -1,0 +1,6 @@
+{
+  "name": "libvitsms.so",
+  "types": "./index.d.ts",
+  "version": "1.0.0",
+  "description": "VITS MindSpore Lite NDK bridge (native inference off the JS thread)"
+}

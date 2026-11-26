@@ -1,0 +1,6 @@
+{
+  "name": "libortms.so",
+  "types": "./index.d.ts",
+  "version": "1.0.0",
+  "description": "VITS ONNX Runtime NDK bridge for OHOS (native inference off the JS thread)"
+}

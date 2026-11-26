@@ -1,0 +1,9 @@
+{
+  "modelVersion": "5.0.0",
+  "name": "entry",
+  "version": "0.1.0",
+  "dependencies": {
+    "libvitsms.so": "file:./src/main/cpp/types/libvitsms",
+    "libortms.so": "file:./src/main/cpp/types/libortms"
+  }
+}
