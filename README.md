@@ -15,6 +15,38 @@
 
 ---
 
+## 下载（Release）
+
+不想自己构建？直接下构建好的 HAP：
+
+**[Release v0.1.0 · 端上模型与推理运行时（无签名构建）](https://github.com/CI404/vits-studio-harmony/releases/tag/v0.1.0)**
+
+| 文件 | 大小 | 放哪里 / 怎么用 |
+|---|---|---|
+| `entry-default-unsigned.hap` | 293.22 MB | **主产物**。先用自己的证书签名（DevEco 自动签名，或你自己的 `.p12/.cer/.p7b`），再 `hdc install -r <已签名>.hap` |
+| `ja_kanji.json` | 11.69 MB | 可选。放 `app/entry/src/main/resources/rawfile/g2p/`；**HAP 内已自带**，只有从源码自建又不想跑 `tools/g2p_kanji_build.py` 时才需要 |
+| `libonnxruntime-arm64-v8a.so` | 12.33 MB | 可选。重命名为 `libonnxruntime.so` 放 `app/entry/libs/arm64-v8a/`（真机） |
+| `libonnxruntime-x86_64.so` | 14.32 MB | 可选。重命名为 `libonnxruntime.so` 放 `app/entry/libs/x86_64/`（模拟器） |
+
+```powershell
+# 1) 先签名（DevEco：Project Structure → Signing Configs 配好，或 Build → Generate Signed HAP）
+#    没有证书时用 DevEco「自动签名」，需登录华为账号（免费）
+# 2) 安装到设备
+$hdc = '<DevEco SDK>\default\openharmony\toolchains\hdc.exe'
+& $hdc list targets
+& $hdc install -r .\entry-default-signed.hap
+& $hdc shell hilog | Select-String "SYNTH OK"     # 合成成功标志
+```
+
+- 设备要求：HarmonyOS **5.0.0(12) / API 26+**，**arm64-v8a** 真机（实测 HOP-AL10 / 16 GB）。
+- **为什么必须先签名**：该 HAP 的 `META-INF/` 下没有任何 `*.RSA / *.EC / *.SF / *.MF` 签名块，设备会拒装；
+  签名凭据永远是你自己的，仓库和 Release 都不含签名材料。
+- HAP 内已含演示模型 `Tong.*.ms`（版权归原作者，**仅个人研究用途**，不得商用或二次分发）与中日 G2P 词典，
+  签名装好后即可离线合成；自行替换模型的做法见 §5。
+- 四个资产的 SHA256 与逐项说明见 Release 页面。
+
+---
+
 ## 1. 为什么端上不用 GPT-SoVITS
 
 这是本项目最重要的一个结论，详见 [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md)：
