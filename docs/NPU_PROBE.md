@@ -1,7 +1,7 @@
 # 鸿蒙（麒麟）设备 NPU 加速 VITS 推理 —— 探测结论
 
 > 任务性质：**可行性探测**（不是接入）。所有结论来自真机实测，可复现、可证伪。
-> 探测工程：`<BUILD_DIR>\app`（从 `<BUILD_DIR>\app` 复制，未改动 `<BUILD_DIR>\app` / `<BUILD_DIR>\app`）。
+> 探测工程：`D:\vits_npu\app`（从 `D:\vits_ondvice\app` 复制，未改动 `D:\vits_ondvice\app` / `D:\vits_ort\app`）。
 > 探测日期：2026-11-26 18:06–18:08（Asia/Shanghai）。
 
 ---
@@ -22,7 +22,7 @@
 
 | 项 | 值 |
 |---|---|
-| 真机 | `<DEVICE_SN>`，HUAWEI HOP-AL10（`const.product.model`） |
+| 真机 | `6HT0226609000702`，HUAWEI HOP-AL10（`const.product.model`） |
 | 系统 | HarmonyOS `HOP-AL10 7.0.0.111(SP12C00E111R4P4)`，API `26` |
 | hardwareversion | `HL1DTHM`（`const.product.hardwareversion`） |
 | ABI | `arm64-v8a` |
@@ -31,7 +31,7 @@
 | hdc | `C:\Program Files\Huawei\DevEco Studio\sdk\default\openharmony\toolchains\hdc.exe` |
 | 推理库 | `libvitsms.so`（NAPI）→ `libmindspore_lite_ndk.so`（SDK sysroot 提供，打包进 HAP） |
 | 被测模型 | `Tong.mel2wav.t256.ms`（47,133,864 B，静态 `T_mel=256`，输出 65,536 samples ≈ 2.97 s @22.05 kHz） |
-| 探测工程 | `<BUILD_DIR>\app`，构建 `entry-default-signed.hap`（246,290,620 B），`hdc install -r` 成功 |
+| 探测工程 | `D:\vits_npu\app`，构建 `entry-default-signed.hap`（246,290,620 B），`hdc install -r` 成功 |
 
 **探测代码（都是新增文件/新增函数，未改 `G2p*.ets`、`Index.ets`、`NativeVits.ets`）**
 
@@ -238,7 +238,7 @@ CAP kirin_npu/target-support load ok=false loadMs=0 status=4294967294 msg=ModelB
 | predict #0/#1/#2 | 1621 / 1879 / 1918 ms，**median 1879 ms** |
 | 输出 | 65,536 samples ≈ 2.97 s @22.05 kHz → **RTF ≈ 0.63**（仅 mel2wav，不含 text2mel） |
 | 输出统计 | min −0.99341 / max 0.99912 / mean 0.001335 / RMS 0.20222 / peak 0.99912 / 非有限值 0 |
-| 落盘 | `npu_cpu.wav`（16-bit PCM，已拉回 `<BUILD_DIR>\pull\npu_cpu.wav`） |
+| 落盘 | `npu_cpu.wav`（16-bit PCM，已拉回 `D:\vits_npu\pull\npu_cpu.wav`） |
 
 因为 NPU 从未产出数据，**"CPU vs NPU 的数值差 / SNR / 咔哒 / 频谱"没有对比对象**，不编造；`NpuProbe` 里已备好对比逻辑（`maxAbsDiff / meanAbsDiff / SNR / 相关系数 / 相邻样本最大跳变`），一旦某条路能出数据会直接打 `DIFF ...` 行与 `npu_npu.wav`。
 
@@ -279,21 +279,21 @@ HarmonyOS 上没有 Android NNAPI 等价物；onnxruntime 也没有 HarmonyOS �
 $env:DEVECO_SDK_HOME='C:\Program Files\Huawei\DevEco Studio\sdk'
 $env:NODE_HOME='C:\Program Files\Huawei\DevEco Studio\tools\node'
 $env:PATH="$env:NODE_HOME;C:\Program Files\Huawei\DevEco Studio\tools\ohpm\bin;"+$env:PATH
-cd <BUILD_DIR>\app
+cd D:\vits_npu\app
 & 'C:\Program Files\Huawei\DevEco Studio\tools\ohpm\bin\ohpm.bat' install --all
 & 'C:\Program Files\Huawei\DevEco Studio\tools\hvigor\bin\hvigorw.bat' --mode module -p product=default -p buildMode=debug assembleHap --no-daemon
 
 # 2) 安装 + 启动（启动后 2 s 自动跑一次探测）
 $hdc='C:\Program Files\Huawei\DevEco Studio\sdk\default\openharmony\toolchains\hdc.exe'
-& $hdc -t <DEVICE_SN> install -r <BUILD_DIR>\app\entry\build\default\outputs\default\entry-default-signed.hap
-& $hdc -t <DEVICE_SN> shell hilog -r
-& $hdc -t <DEVICE_SN> shell aa start -a EntryAbility -b com.vitsstudio.ondvice
+& $hdc -t 6HT0226609000702 install -r D:\vits_npu\app\entry\build\default\outputs\default\entry-default-signed.hap
+& $hdc -t 6HT0226609000702 shell hilog -r
+& $hdc -t 6HT0226609000702 shell aa start -a EntryAbility -b com.vitsstudio.ondvice
 
 # 3) 取结果（约 10 s 后）
-& $hdc -t <DEVICE_SN> shell "cat /data/app/el2/100/base/com.vitsstudio.ondvice/haps/entry/files/npu_probe_report.txt"
-& $hdc -t <DEVICE_SN> file recv /data/app/el2/100/base/com.vitsstudio.ondvice/haps/entry/files/npu_probe_report.txt <BUILD_DIR>\pull\npu_probe_report.txt
-& $hdc -t <DEVICE_SN> file recv /data/app/el2/100/base/com.vitsstudio.ondvice/haps/entry/files/npu_cpu.wav            <BUILD_DIR>\pull\npu_cpu.wav
-& $hdc -t <DEVICE_SN> shell hilog | findstr VitsNpu
+& $hdc -t 6HT0226609000702 shell "cat /data/app/el2/100/base/com.vitsstudio.ondvice/haps/entry/files/npu_probe_report.txt"
+& $hdc -t 6HT0226609000702 file recv /data/app/el2/100/base/com.vitsstudio.ondvice/haps/entry/files/npu_probe_report.txt D:\vits_npu\pull\npu_probe_report.txt
+& $hdc -t 6HT0226609000702 file recv /data/app/el2/100/base/com.vitsstudio.ondvice/haps/entry/files/npu_cpu.wav            D:\vits_npu\pull\npu_cpu.wav
+& $hdc -t 6HT0226609000702 shell hilog | findstr VitsNpu
 ```
 
 **注意：** 探测包与主工程共用 bundle `com.vitsstudio.ondvice`（签名 profile 绑定了该 bundle，无法换名）。装探测包会覆盖设备上同 bundle 的其它构建版本；本次探测结束后设备上留下的就是探测构建，任何一方再 `install -r` 自己的 HAP 即可恢复。
@@ -304,11 +304,11 @@ $hdc='C:\Program Files\Huawei\DevEco Studio\sdk\default\openharmony\toolchains\h
 
 | 文件 | 内容 |
 |---|---|
-| `<BUILD_DIR>\pull\npu_probe_report.txt` | 设备端落盘的完整探测报告（第一轮 1687 B / 第二轮 1961 B；含 ENV/CPU/NPU#1/NPU#2/CAP/统计） |
-| `<BUILD_DIR>\pull\npu_cpu.wav` | CPU 基线音频（65,536 samples，22.05 kHz，16-bit PCM） |
-| `<BUILD_DIR>\app\entry\src\main\cpp\npu_probe.cpp` | 能力探测实现（`npuEnvProbe()`） |
-| `<BUILD_DIR>\app\entry\src\main\cpp\vitsms.cpp` | `loadModelEx()`（target 可选）+ 模块注册 |
-| `<BUILD_DIR>\app\entry\src\main\ets\vits\NpuProbe.ets` | 探测编排 + CPU/NPU 对比 + WAV/报告落盘 |
+| `D:\vits_npu\pull\npu_probe_report.txt` | 设备端落盘的完整探测报告（第一轮 1687 B / 第二轮 1961 B；含 ENV/CPU/NPU#1/NPU#2/CAP/统计） |
+| `D:\vits_npu\pull\npu_cpu.wav` | CPU 基线音频（65,536 samples，22.05 kHz，16-bit PCM） |
+| `D:\vits_npu\app\entry\src\main\cpp\npu_probe.cpp` | 能力探测实现（`npuEnvProbe()`） |
+| `D:\vits_npu\app\entry\src\main\cpp\vitsms.cpp` | `loadModelEx()`（target 可选）+ 模块注册 |
+| `D:\vits_npu\app\entry\src\main\ets\vits\NpuProbe.ets` | 探测编排 + CPU/NPU 对比 + WAV/报告落盘 |
 | 本文 hilog 摘录 | 均来自 `hdc shell hilog` 实流，tag `VitsNpu` / `MS_LITE` / `NNRt` / `HIAI_DDK_MSG` / `Selinux` |
 
 ---
@@ -346,7 +346,7 @@ $hdc='C:\Program Files\Huawei\DevEco Studio\sdk\default\openharmony\toolchains\h
 
 ## 11. 复测：把多输出 `Split` 改写后重导出 —— NNRT 真机**跑通了**，但比 CPU 慢 35%
 
-> 执行：`npu2`，2026-11-26 18:12–19:07（Asia/Shanghai），真机 `<DEVICE_SN>`（HUAWEI HOP-AL10 / Kirin 9030 Pro / API 26）。
+> 执行：`npu2`，2026-11-26 18:12–19:07（Asia/Shanghai），真机 `6HT0226609000702`（HUAWEI HOP-AL10 / Kirin 9030 Pro / API 26）。
 > 有界实验：**改写 3 轮**、装机 2 次（18:16 / 19:05），第 3 轮即判定，不再继续。
 > 本文是 §10 的正式复测结果，**取代 §10 里"进行中/下一轮计划"的表述**；§0–§9 原文未改（§11 落定后，§0 / §2.5 / §6.2.1 / §9.4 各加了一句指向 §11 的注记，结论未变）。
 
@@ -364,7 +364,7 @@ $hdc='C:\Program Files\Huawei\DevEco Studio\sdk\default\openharmony\toolchains\h
 
 ### 11.1 定位：图里到底有几个 `Split`
 
-源模型 `<PROJECT_ROOT>\harmony-ondevice\web\models\Tong.mel2wav.onnx`（与 `vits-upgrade/onnx/` 同一份，`pytorch 2.15.0` 导出，opset 17，`ir_version 8`，1031 nodes / 246 initializers；输入 `z_p[1,192,T] y_mask[1,1,T] sid[1]`，输出 `audio[1,1,65536] @ T=256`）。
+源模型 `D:\VITS更新计划\harmony-ondevice\web\models\Tong.mel2wav.onnx`（与 `vits-upgrade/onnx/` 同一份，`pytorch 2.15.0` 导出，opset 17，`ir_version 8`，1031 nodes / 246 initializers；输入 `z_p[1,192,T] y_mask[1,1,T] sid[1]`，输出 `audio[1,1,65536] @ T=256`）。
 
 **全部 `Split` 共 4 个，全部是 2 输出、`axis=1`、size `[96,96]`：**
 
@@ -383,7 +383,7 @@ $hdc='C:\Program Files\Huawei\DevEco Studio\sdk\default\openharmony\toolchains\h
 
 ### 11.2 三轮改写（每轮一个 `.ms`，每轮真机各 1 次）
 
-| 轮 | 改写内容 | `.ms`（`<BUILD_DIR>\work\msout\`） | 大小 | 真机结果 |
+| 轮 | 改写内容 | `.ms`（`D:\vits_npu\work\msout\`） | 大小 | 真机结果 |
 |---|---|---|---|---|
 | **1** | `Split` → 8 个单输出 `Slice`（等价于 torch 的切片），其余不动 | `mel2wav.t256.slice.ms` | 47,137,080 B | DDK **不再报** `Split must has only one output` → `build model success`；但卡在 executor init：`CPUCL: ReshapeUpdate(490)::param["input0Type_"] is not equals to["input1Type_"]` → `Op[/flow/flows.6/enc/Add_1, type:Add] Init error` → `status=-1` |
 | **2** | + **fp32 重导**（去掉 `--fp16=on`）+ `flip Slice` → **1×1 Conv 置换矩阵**（数学上 bit-exact） | `mel2wav.t256.nnrt.ms` / `mel2wav.t8.nnrt.ms` | 94,582,832 / 93,440,048 B | **`load ok=true status=0`，真机出数**（见 11.4 的 B / E） |
@@ -393,7 +393,7 @@ $hdc='C:\Program Files\Huawei\DevEco Studio\sdk\default\openharmony\toolchains\h
 `--fmk=ONNX --modelFile=… --outputFile=… --infer=true --inputShape=z_p:1,192,<T>;y_mask:1,1,<T>;sid:1`
 （第 1 轮额外带 `--fp16=on`，与现有 `Tong.mel2wav.t{128,256,512}.ms` 同参；第 2/3 轮去掉该参数 = fp32。）
 
-**改写脚本**（可复跑）：`<BUILD_DIR>\work\rewrite_for_nnrt.py <src.onnx> <dst.onnx> [--split-to-slice] [--flip-to-conv] [--reshape-conv a,b,c]`。
+**改写脚本**（可复跑）：`D:\vits_npu\work\rewrite_for_nnrt.py <src.onnx> <dst.onnx> [--split-to-slice] [--flip-to-conv] [--reshape-conv a,b,c]`。
 
 ---
 
@@ -469,21 +469,70 @@ $hdc='C:\Program Files\Huawei\DevEco Studio\sdk\default\openharmony\toolchains\h
 
 | 文件 | 内容 |
 |---|---|
-| `<BUILD_DIR>\work\rewrite_for_nnrt.py` | 3 类改写的实现（Split→Slice / flip→Conv 置换 / conv 包 Reshape），可复跑 |
-| `<BUILD_DIR>\work\verify_equiv.py`、`verify_t8.py` | 主机 onnxruntime 等价性验证（含设备 LCG 逐位复刻） |
-| `<BUILD_DIR>\work\Tong.mel2wav.nnrt.onnx` / `.nnrt.resh.onnx` | 第 2 / 3 轮改写后的 ONNX（93,253,606 B / 96,303,218 B） |
-| `<BUILD_DIR>\work\msout\mel2wav.t256.slice.ms` | 第 1 轮（fp16，Split→Slice）47,137,080 B |
-| `<BUILD_DIR>\work\msout\mel2wav.t256.nnrt.ms` | 第 2 轮（fp32）94,582,832 B |
-| `<BUILD_DIR>\work\msout\mel2wav.t8.nnrt.ms` | 第 2 轮（fp32，T=8）93,440,048 B |
-| `<BUILD_DIR>\work\msout\mel2wav.t256.resh.ms` | **第 3 轮（fp32，最优）94,583,584 B** |
-| `<BUILD_DIR>\work\msout\mel2wav.t8.resh.ms` | 第 3 轮（fp32，T=8）93,440,800 B |
-| `<BUILD_DIR>\pull\npu_probe2_report.txt` | 第 1 轮设备端报告（2222 B） |
-| `<BUILD_DIR>\pull\npu_probe3_report.txt` | **第 2/3 轮设备端报告（3879 B，含 F/B/E 全部数值与计时）** |
-| `<BUILD_DIR>\pull\hilog_r2_split2slice.utf8.log` | 第 1 轮 hilog（7007 行，含 `build model success` + `Add_1` dtype 失败原文） |
-| `<BUILD_DIR>\pull\hilog_r3_candidates.utf8.log` | **第 2/3 轮 hilog（7695 行，含 F 零拒绝、B 的 43 conv 拒绝清单、E 的数值失败）** |
-| `<BUILD_DIR>\pull\npu3_*.wav` | 三个候选的 CPU/NPU 音频（F 的两个可直接对比听） |
-| 探测工程 | `<BUILD_DIR>\app`（`NpuProbe.ets` = v3 多候选择；`loadModelEx` 未改） |
+| `D:\vits_npu\work\rewrite_for_nnrt.py` | 3 类改写的实现（Split→Slice / flip→Conv 置换 / conv 包 Reshape），可复跑 |
+| `D:\vits_npu\work\verify_equiv.py`、`verify_t8.py` | 主机 onnxruntime 等价性验证（含设备 LCG 逐位复刻） |
+| `D:\vits_npu\work\Tong.mel2wav.nnrt.onnx` / `.nnrt.resh.onnx` | 第 2 / 3 轮改写后的 ONNX（93,253,606 B / 96,303,218 B） |
+| `D:\vits_npu\work\msout\mel2wav.t256.slice.ms` | 第 1 轮（fp16，Split→Slice）47,137,080 B |
+| `D:\vits_npu\work\msout\mel2wav.t256.nnrt.ms` | 第 2 轮（fp32）94,582,832 B |
+| `D:\vits_npu\work\msout\mel2wav.t8.nnrt.ms` | 第 2 轮（fp32，T=8）93,440,048 B |
+| `D:\vits_npu\work\msout\mel2wav.t256.resh.ms` | **第 3 轮（fp32，最优）94,583,584 B** |
+| `D:\vits_npu\work\msout\mel2wav.t8.resh.ms` | 第 3 轮（fp32，T=8）93,440,800 B |
+| `D:\vits_npu\pull\npu_probe2_report.txt` | 第 1 轮设备端报告（2222 B） |
+| `D:\vits_npu\pull\npu_probe3_report.txt` | **第 2/3 轮设备端报告（3879 B，含 F/B/E 全部数值与计时）** |
+| `D:\vits_npu\pull\hilog_r2_split2slice.utf8.log` | 第 1 轮 hilog（7007 行，含 `build model success` + `Add_1` dtype 失败原文） |
+| `D:\vits_npu\pull\hilog_r3_candidates.utf8.log` | **第 2/3 轮 hilog（7695 行，含 F 零拒绝、B 的 43 conv 拒绝清单、E 的数值失败）** |
+| `D:\vits_npu\pull\npu3_*.wav` | 三个候选的 CPU/NPU 音频（F 的两个可直接对比听） |
+| 探测工程 | `D:\vits_npu\app`（`NpuProbe.ets` = v3 多候选择；`loadModelEx` 未改） |
 
-**装机说明**：本轮共 `hdc install -r` 两次（18:16、19:05），装的是 `<BUILD_DIR>\app` 的探测 HAP（bundle `com.vitsstudio.ondvice`，同 bundle 覆盖）。19:05 那次装完、跑完已 `aa force-stop`，设备上留的是探测构建，任何一方 `install -r` 自己的 HAP 即可恢复。第一次装机打断了 `g2p2` 的 §19 通用 G2P 验收（3 条数据被污染），已协调改到 19:00 后；本轮 G2P/时长相关结论**不来自这份副本**（该副本 `G2pCore.ets` 无 §19 的 `@n/@logn/@invn` 派生特征）。
+**装机说明**：本轮共 `hdc install -r` 两次（18:16、19:05），装的是 `D:\vits_npu\app` 的探测 HAP（bundle `com.vitsstudio.ondvice`，同 bundle 覆盖）。19:05 那次装完、跑完已 `aa force-stop`，设备上留的是探测构建，任何一方 `install -r` 自己的 HAP 即可恢复。第一次装机打断了 `g2p2` 的 §19 通用 G2P 验收（3 条数据被污染），已协调改到 19:00 后；本轮 G2P/时长相关结论**不来自这份副本**（该副本 `G2pCore.ets` 无 §19 的 `@n/@logn/@invn` 派生特征）。
 
 **诚实边界**：只改写了 `mel2wav`（`text2mel` 没动，也没测）；输入是合成高斯噪声（沿用 §5 的同一 `z_p`，保证 CPU/NPU 可比），没换成真实语音重听；`perfMode=3/priority=2` 之外的模式（如 `perfMode=4 EXTREME`、`priority=3`）没试，理论上不会翻盘 35% 的差距；时间轴分块（tiling）方案没实现——按 11.5 的 FLOP 结构，分块能带来的是"部分 NPU 化"，而 E 的静默算错说明正确性风险仍在。
+
+---
+
+## 12. 与华为官方文档的对照（2026-11-27 补）
+
+华为开发者联盟关于「在鸿蒙应用中调用 NPU 加速推理」的官方说明，要点与本项目实测的对照如下。
+
+### 12.1 官方口径 vs 本项目实测
+
+| 官方说法 | 本项目实测 | 是否一致 |
+|---|---|---|
+| 端侧推理必须 `.ms`，由 `converter_lite` 转换 | 完全相同：本项目所有端上模型都是 ONNX → `.ms` | ✅ |
+| 需 NDK/JNI 底层集成，走 CANN Kit | 走的是 MindSpore Lite 的 NNRT delegate，底层同样落到 HiAI DDK（hilog 全是 `HIAI_DDK_MSG`） | ✅ |
+| 模型格式：MindSpore Lite Runtime 加载 `.ms` | 一致 | ✅ |
+| 量化建议 INT4 权重 + FP16 激活（面向 LLM） | 本项目试过 fp16：**DDK 执行器拒收**（要求 fp32），退回 fp32 后可用但慢；**int8 静态 QDQ 未尝试** | ⚠️ 有空白 |
+| NPU 对 LLM 加速 1.5–3×，且「远不如 CNN 类模型显著」（即 CNN 收益更大） | 本项目模型正是 **CNN 主导**（decoder 占 97.9% FLOPs 且几乎全是 Conv/ConvTranspose），理论上应变现更大的加速，实测却是 **0.74×（慢 35%）** | ❌ **不一致** |
+| 设备无 NPU 时自动回落 CPU | 一致：NNRt 枚举到 1 个 NPU 设备，编译失败时回落 CPU | ✅ |
+
+### 12.2 为什么「CNN 该更快」却测出更慢
+
+三次可能叠加，按贡献排序（详细数据见 §11）：
+
+1. **测试尺寸太小**：本项目的 T 档位最小到 128（≈1.5 s 音频），NPU 的固定启动/调度开销占比被放大；`npu2` 在 T=8 时测到 6.58× 但**输出是噪声**，说明该 DDK 在小形状下不可靠。
+2. **转置卷积占绝对大头**：VITS 声码器是 `ConvTranspose` 堆叠，这类算子在 NPU 上的实现往往不如 CPU+SIMD 高效，而它占总 FLOPs 的 97.9%——flow 部分即使加速到无穷大，整图也只有 ~2%。
+3. **只能用 fp32**：DDK 拒绝 fp16 激活后，带宽压力全部落在 NPU 上，抵消了并行收益。
+
+### 12.3 官方文档提到、但本项目未走的两条路
+
+| 路径 | 说明 | 本项目为何没走 |
+|---|---|---|
+| **CANN Kit + `AiModelMngerClient.Process`**（HiAI Foundation 直连，JNI） | 比 MSLite delegate 更底层，可精细控制 | 属于 HMS AI Engine 体系，HarmonyOS NEXT 上是否完整提供未知；且与 `nnrt_device_service` 类似，存在 SELinux 域权限风险（本项目已实测 NNRt 服务绑定被 `avc: denied` 拦截） |
+| **INT4/INT8 量化** | 官方建议 INT4 权重 + FP16 激活 | 面向 LLM 的方案；本项目是 CNN 声码器，需静态 QDQ + 校准集，未做 |
+
+### 12.4 如果要再尝试，唯一值得的实验
+
+**int8 静态 QDQ 的 `mel2wav` + 较大 T（1024）**：
+
+- 理由：fp16 被拒、fp32 慢，int8 是唯一没试过的量化档；CNN 类模型 int8 收益通常最大；
+- 成本：约 2–3 小时（校准数据集 + QDQ 转换 + 真机对比）；
+- 判定线：`ModelBuildFromFile == 0` 且 predict < 1500 ms（CPU 基线 1991 ms）；
+- 前置风险：T=8 静默算错的先例说明该 DDK 在特定形状下不可靠，**必须做多尺寸正确性抽检**（SNR / 相邻跳变）。
+
+### 12.5 最终结论（不因官方文档而改变）
+
+1. **第三方 HAP 能到达 NPU**：NNRt 枚举、`libhiai_*` dlopen、`ModelBuildFromFile=0`、数值 SNR 96.55 dB —— 这些都已证伪「应用无权碰 NPU」的担忧。
+2. **但本项目不该走 NPU**：0.74× CPU、冷启动 +2 s、小尺寸静默算错，且理论上限被 decoder 结构锁死（flow 仅 2.1%）。
+3. **端上继续走 CPU**：分档声码器 + 线程数已经做到 RTF 0.62；若要进一步提升，按官方建议走**端云协同**（重活上云），而不是端侧 NPU。
+
+> 引用来源：华为开发者联盟《在鸿蒙应用开发中调用 NPU 加速大语言模型推理》相关说明（RAG Kit / CANN Kit 两条路径、量化建议与加速比预期）。
