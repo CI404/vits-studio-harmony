@@ -1,5 +1,17 @@
 # 鸿蒙（麒麟）设备 NPU 加速 VITS 推理 —— 探测结论
 
+> **【2026-11-28 更正】** 本文档早期的「第三方应用无法使用 NPU」结论**不准确**。
+> HarmonyOS 通过 MindSpore Lite Kit、NNRt、CANN Kit 三个公开 Kit 向所有应用开放 NPU，
+> 个人开发者实名后即可使用，无需企业资质或白名单。我们日志中的
+> `init hiai foundation success`、`HIAI_Foundation_IsNpuSupport: "support NPU"`
+> 即为证据。真正的障碍是**图**（多输出 Split、负 stride、fp16）与**性能结构**
+> （decoder 占 97.9% GFLOP），不是权限。
+>
+> 另需注意：本文的 NPU 测量均为「整图卸载」配置；官方推荐的是
+> **NNRt + CPU 双设备异构**（不支持的算子回退 CPU），该配置我们**尚未完成有效测量**。
+> 详见文末 §11 与 `docs/ARTICLE_HarmonyOS端侧TTS.md` 第 10 节。
+
+
 > 任务性质：**可行性探测**（不是接入）。所有结论来自真机实测，可复现、可证伪。
 > 探测工程：`D:\vits_npu\app`（从 `D:\vits_ondvice\app` 复制，未改动 `D:\vits_ondvice\app` / `D:\vits_ort\app`）。
 > 探测日期：2026-11-26 18:06–18:08（Asia/Shanghai）。
